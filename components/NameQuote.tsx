@@ -63,7 +63,8 @@ export default function NameQuote() {
     <section className="container cs-name" ref={root}>
       <figure className="cs-name-quote">
         <span className="eyebrow eyebrow--blue nq-eyebrow">Il nome</span>
-        <p className="cs-name-title" aria-label="Mèmo, come memoria.">
+        <p className="cs-name-title">
+          <span className="sr-only">Mèmo, come memoria.</span>
           <span className="nq-mask" aria-hidden>
             <span className="nq-title-word">Mèmo,</span>
           </span>{" "}

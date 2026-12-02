@@ -93,7 +93,7 @@ export const products: Product[] = [
     packSize: PACK_SIZE,
     image: "/img/products/arachide.webp",
     boxImage: "/img/products/box-arachide.webp",
-    theme: { bg: "#b4532a", ink: "#fff3e4", accent: "#ffd29a" },
+    theme: { bg: "#a14621", ink: "#fff3e4", accent: "#ffd8a8" },
   },
   {
     id: "gianduia",
@@ -121,7 +121,7 @@ export const products: Product[] = [
       "Tre vitamine con funzioni complementari in un'unica compressa masticabile al gusto frutti rossi, pensata apposta anche per i più piccoli*, dai 3 anni in su. Per integrare l'alimentazione di tutti i giorni.",
     priceCents: 2190, // 21,90 € dal 20/11/2026 (prima 19,90 €)
     image: "/img/products/integratore.webp",
-    theme: { bg: "#0b4ea2", ink: "#ffffff", accent: "#eaa65f" },
+    theme: { bg: "#0b4ea2", ink: "#ffffff", accent: "#f4bd82" },
   },
 ];
 

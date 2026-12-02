@@ -109,7 +109,7 @@ export default function Footer() {
         <span className="ft-legal-links">
           <a href={PRIVACY_URL} target="_blank" rel="noopener">Privacy</a>
           <a href={COOKIE_URL} target="_blank" rel="noopener">Cookie</a>
-          <button type="button" className="ft-legal-btn" onClick={openCookiePreferences}>
+          <button type="button" className="ft-legal-btn iubenda-cs-preferences-link" onClick={openCookiePreferences}>
             Preferenze cookie
           </button>
           <a href={TERMS_URL} target="_blank" rel="noopener">Termini di vendita</a>

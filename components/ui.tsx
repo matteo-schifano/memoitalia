@@ -16,7 +16,8 @@ export function Swoosh({ className, title, style }: { className?: string; title?
 export function SplitChars({ text, className }: { text: string; className?: string }) {
   // Divide il testo in parole e lettere, così GSAP può animarle una per una.
   return (
-    <span className={className} aria-label={text}>
+    <span className={className}>
+      <span className="sr-only">{text}</span>
       {text.split(" ").map((word, wi) => (
         <span className="split-word" aria-hidden key={wi}>
           {Array.from(word).map((ch, ci) => (

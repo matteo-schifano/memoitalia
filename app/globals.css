@@ -12,7 +12,7 @@
   --paper: #fff8ef;
   --sand: #eaa65f;
   --choco: #3a1d12;
-  --rust: #b4532a;
+  --rust: #b05028;
   --ink: #111a33;
   --white: #ffffff;
 
@@ -1597,7 +1597,7 @@ p {
   white-space: nowrap;
 }
 .bn-title-hl {
-  color: #e9733f;
+  color: #d65c27;
 }
 .bn-grid {
   display: grid;
@@ -1656,6 +1656,9 @@ p {
   background: var(--electric);
   color: var(--white);
 }
+.bn-card--electric p {
+  opacity: 1;
+}
 .bn-card--choco {
   background: var(--choco);
   color: var(--cream);
@@ -1673,8 +1676,11 @@ p {
   position: relative;
   overflow: hidden;
   padding: clamp(90px, 11vw, 160px) 0;
-  background: var(--electric);
+  background: #2053cb; /* un po' più scuro dell'azzurro elettrico: i testi si leggono meglio */
   color: var(--white);
+}
+.founder .eyebrow--light {
+  color: var(--sky-soft);
 }
 .fb-bg-swoosh {
   position: absolute;
@@ -1744,7 +1750,7 @@ p {
   transition: border-color 0.3s, background 0.3s;
 }
 .field input::placeholder {
-  color: rgba(255, 255, 255, 0.55);
+  color: rgba(255, 255, 255, 0.85);
 }
 .field input:focus {
   outline: none;
@@ -1959,7 +1965,7 @@ p {
   color: var(--blue);
 }
 .rg-title span {
-  color: #e9733f;
+  color: #d65c27;
 }
 .rg-copy p {
   max-width: 500px;
@@ -3159,7 +3165,7 @@ p {
     pointer-events: auto;
   }
   .fl-panel:nth-of-type(2) { background: #f6efe4; color: #3a1d12; }
-  .fl-panel:nth-of-type(3) { background: #b4532a; color: #fff3e4; }
+  .fl-panel:nth-of-type(3) { background: #a14621; color: #fff3e4; }
   .fl-panel:nth-of-type(4) { background: #76291b; color: #fff3e4; }
   .fl-dots,
   .fl-counter {
@@ -3467,7 +3473,7 @@ p {
   font-weight: 800;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  opacity: 0.75;
+  opacity: 0.9;
 }
 .sh-badge {
   padding: 5px 11px;
@@ -3535,7 +3541,7 @@ p {
   font-size: 13px;
   font-weight: 600;
   line-height: 1.2;
-  opacity: 0.75;
+  opacity: 0.9;
 }
 .sh-qty {
   display: flex;
@@ -4451,7 +4457,7 @@ p {
 .cs-ig-label small {
   font-size: 15px;
   font-weight: 600;
-  color: var(--sky);
+  color: var(--sky-soft);
 }
 .cs-founder-text p.cs-founder-more {
   margin-top: 16px;
@@ -4463,7 +4469,7 @@ p {
   min-height: 44px;
   margin-top: 18px;
   font-weight: 800;
-  color: var(--sand);
+  color: #f4bd82;
   text-decoration: none;
 }
 .cs-founder-site:hover {
@@ -4530,7 +4536,7 @@ p {
   position: absolute;
   top: 22px;
   right: 22px;
-  color: rgba(17, 26, 51, 0.25);
+  color: rgba(17, 26, 51, 0.62);
   font-family: var(--font-display);
   font-size: 16px;
 }
@@ -4609,7 +4615,7 @@ p {
   padding: clamp(26px, 3.5vw, 48px);
 }
 .cs-collab-tag {
-  color: var(--sand);
+  color: #9a5a14;
   font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -4857,7 +4863,7 @@ p {
   font-weight: 800;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: rgba(17, 26, 51, 0.6);
+  color: rgba(17, 26, 51, 0.68);
 }
 .ct-cards a,
 .ct-cards span {

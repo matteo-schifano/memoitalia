@@ -40,10 +40,15 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
   const unpaid = order.paymentStatus === "pending" || order.paymentStatus === "partial";
   const awaiting = order.status === "awaiting";
   const cancelled = order.status === "cancelled";
+  // PayPal diretto (3/12/2026)
+  const paypal = order.paymentMethod === "paypal";
+  const review = awaiting && Boolean(order.paymentReview);
   const hero: { lines: [string, string]; lead: string } = cancelled
-    ? { lines: ["Ordine", "annullato."], lead: `L'ordine ${order.number} è stato annullato. Se avevi pagato con carta, il rimborso torna sullo stesso metodo di pagamento.` }
+    ? { lines: ["Ordine", "annullato."], lead: `L'ordine ${order.number} è stato annullato. Se avevi già pagato, il rimborso torna sullo stesso metodo di pagamento.` }
+    : review
+      ? { lines: ["Pagamento", "in verifica."], lead: `PayPal sta controllando il pagamento dell'ordine ${order.number}: appena lo conferma ti scriviamo. Non serve pagare di nuovo.` }
     : awaiting
-      ? { lines: ["Manca solo", "il pagamento."], lead: `L'ordine ${order.number} non è ancora pagato: nessun addebito finché non completi il pagamento con carta.` }
+      ? { lines: ["Manca solo", "il pagamento."], lead: `L'ordine ${order.number} non è ancora pagato: nessun addebito finché non completi il pagamento con ${paypal ? "PayPal" : "carta"}.` }
       : { lines: ["Ordine", "ricevuto!"], lead: `Grazie! Il tuo ordine ${order.number} è confermato: trovi il riepilogo nella tua email. ${order.pickup ? "Ti scriviamo quando è pronto da ritirare." : "Ti scriviamo appena parte."}` };
 
   return (
@@ -97,13 +102,19 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
 
           <div className="co-card">
             <h2>E adesso?</h2>
-            {awaiting && (
+            {review && (
+              <div className="co-step">
+                <strong>PayPal sta verificando</strong>
+                <p>Di solito basta poco. L&apos;ordine resta riservato e si conferma da solo.</p>
+              </div>
+            )}
+            {awaiting && !review && (
               <div className="co-step">
                 <strong>{pagamento === "annullato" ? "Pagamento non completato" : "Completa il pagamento"}</strong>
                 <p>Il tuo ordine resta riservato per poco: se non paghi, si annulla da solo e non ti addebitiamo nulla.</p>
                 {order.checkoutUrl && (
                   <a href={order.checkoutUrl} className="btn btn--blue">
-                    Paga con carta <Arrow className="btn-arrow" />
+                    {paypal ? "Paga con PayPal" : "Paga con carta"} <Arrow className="btn-arrow" />
                   </a>
                 )}
               </div>

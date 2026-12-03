@@ -21,6 +21,13 @@ const CARD = {
   note: "Carta, Apple Pay, Google Pay o Satispay, sulla pagina sicura di Stripe.",
 };
 
+// PayPal diretto, senza Stripe (3/12/2026): compare solo se il backend ha le chiavi PayPal (paypalEnabled).
+const PAYPAL = {
+  id: "paypal",
+  label: "PayPal",
+  note: "Paghi col tuo conto PayPal e torni qui.",
+};
+
 // PROVVISORIO (20/11/2026): solo per chi ha aperto il link di prova. L'ordine è «di prova» e si annulla da solo.
 const TEST = {
   id: "prova",
@@ -42,8 +49,9 @@ export default function Checkout({ testPayment = false, codPayment = false }: { 
   const [rates, setRates] = useState<Rate[] | null>(null);
   const [rateId, setRateId] = useState<number | null>(null);
   const [cardEnabled, setCardEnabled] = useState(false);
+  const [paypalEnabled, setPaypalEnabled] = useState(false);
   const [payment, setPayment] = useState(CARD.id);
-  const payments = [...(cardEnabled ? [CARD] : []), ...(codPayment ? [COD] : []), ...(testPayment ? [TEST] : [])];
+  const payments = [...(cardEnabled ? [CARD] : []), ...(paypalEnabled ? [PAYPAL] : []), ...(codPayment ? [COD] : []), ...(testPayment ? [TEST] : [])];
   const [company, setCompany] = useState(false);
   const [sameAddress, setSameAddress] = useState(true);
   const [hasTax, setHasTax] = useState(false); // codice fiscale scritto: per i privati vuol dire fattura
@@ -169,6 +177,9 @@ export default function Checkout({ testPayment = false, codPayment = false }: { 
           setCardEnabled(true);
           setPayment(CARD.id);
         }
+        setPaypalEnabled(Boolean(data.paypalEnabled));
+        // senza Stripe la scelta parte da PayPal
+        if (data.paypalEnabled && !data.cardEnabled) setPayment((p) => (p === CARD.id ? PAYPAL.id : p));
         setRateId((id) => (list.some((r) => r.id === id) ? id : (list[0]?.id ?? null)));
       })
       .catch(() => live && setRates([]));
@@ -526,7 +537,7 @@ export default function Checkout({ testPayment = false, codPayment = false }: { 
         </div>
 
         <button className="btn btn--blue btn--lg btn--full" disabled={sending || payments.length === 0} data-cursor="Ordina">
-          {sending ? "Un attimo…" : `${payment === CARD.id ? "Vai al pagamento" : payment === TEST.id ? "Conferma l'ordine di prova" : "Conferma l'ordine"} · ${formatPrice(total)}`} {!sending && <Arrow className="btn-arrow" />}
+          {sending ? "Un attimo…" : `${payment === CARD.id ? "Vai al pagamento" : payment === PAYPAL.id ? "Vai a PayPal" : payment === TEST.id ? "Conferma l'ordine di prova" : "Conferma l'ordine"} · ${formatPrice(total)}`} {!sending && <Arrow className="btn-arrow" />}
         </button>
         {error && (
           <p className="cf-error" role="alert">

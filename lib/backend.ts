@@ -84,6 +84,8 @@ export type OrderView = {
   shipments: { status: string; carrier: string; tracking: string; trackingUrl: string }[];
   /** ritiro in negozio (24/11/2026): negozio, indirizzo e orari */
   pickup?: { place: string; address: string; hours: string } | null;
+  /** PayPal ha ricevuto il pagamento ma lo sta ancora verificando */
+  paymentReview?: boolean;
   bank: { iban: string; beneficiary: string } | null;
   /** c'è già un account confermato con l'email dell'ordine (area utente, 20/11/2026) */
   hasAccount?: boolean;
@@ -91,7 +93,11 @@ export type OrderView = {
 
 export async function getOrder(token: string): Promise<OrderView | null> {
   if (!BASE || !/^[0-9a-f-]{36}$/i.test(token)) return null;
-  const res = await fetch(`${BASE}/api/v1/orders/${token}/`, { cache: "no-store", signal: AbortSignal.timeout(5000) });
+  const res = await fetch(`${BASE}/api/v1/orders/${token}/`, {
+    cache: "no-store",
+    // al ritorno da PayPal il backend incassa proprio qui: può volerci qualche secondo
+    signal: AbortSignal.timeout(25000),
+  });
   if (res.status === 404) return null;
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   return res.json();

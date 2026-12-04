@@ -18,7 +18,7 @@ type Discount = { code: string; discountCents: number; freeShipping: boolean };
 const CARD = {
   id: "stripe",
   label: "Paga online",
-  note: "Carta, Apple Pay, Google Pay o Satispay, sulla pagina sicura di Stripe.",
+  note: "Carta, Apple Pay, Google Pay, Satispay o Klarna, sulla pagina sicura di Stripe.",
 };
 
 // PayPal diretto, senza Stripe (3/12/2026): compare solo se il backend ha le chiavi PayPal (paypalEnabled).

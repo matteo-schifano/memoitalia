@@ -9,9 +9,14 @@ import { Star } from "@/components/ui";
 import { INSTAGRAM_HANDLE, INSTAGRAM_URL } from "@/lib/social";
 
 // Primi punti vendita (dal cliente, 12/11/2026), ancora "in arrivo"
+// rivenditori confermati (4/12/2026)
 const STORES = [
   { name: "Conad", city: "Cavriago (RE)" },
-  { name: "Ninja Club", city: "Cavriago (RE)" },
+  { name: "Piel Dorada", city: "Centro estetico · Cavriago (RE)" },
+  { name: "Ninja Club Padel", city: "Cavriago (RE)" },
+  { name: "Notari Sport Club", city: "Montecchio Emilia (RE)" },
+  { name: "New Padel", city: "Soliera (MO)" },
+  { name: "Market Borgo", city: "Felino (PR)" },
 ];
 
 export const metadata: Metadata = {

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Arrow } from "./ui";
 import { PRIVACY_URL } from "@/lib/legal";
 import { trackLead } from "@/lib/tracking";
+import { readUtm } from "@/lib/utm";
 
 type Status = { kind: "idle" | "sending" | "ok" | "error"; title?: string; message?: string; field?: "email" | "phone" | "privacy" };
 
@@ -57,7 +58,7 @@ export default function HeroSignup() {
       const res = await fetch("/api/founder", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: fd.get("email"), phone, privacy: fd.get("privacy") === "on", source: "hero" }),
+        body: JSON.stringify({ email: fd.get("email"), phone, privacy: fd.get("privacy") === "on", source: "hero", utm: readUtm() }),
       });
       const data = await res.json();
       if (!res.ok) {

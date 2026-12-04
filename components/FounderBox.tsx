@@ -7,6 +7,7 @@ import { useGSAP } from "@gsap/react";
 import { Swoosh, Arrow } from "./ui";
 import { PRIVACY_URL } from "@/lib/legal";
 import { trackLead } from "@/lib/tracking";
+import { readUtm } from "@/lib/utm";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -72,6 +73,7 @@ export default function FounderBox() {
           phone: fd.get("phone"),
           source: "lancio",
           privacy: fd.get("privacy") === "on",
+          utm: readUtm(),
         }),
       });
       const data = await res.json();

@@ -8,6 +8,7 @@ import { backendEnabled, getCatalog } from "@/lib/backend";
 import Script from "next/script";
 import { IUBENDA_BANNER_SRC } from "@/lib/legal";
 import Tracking from "@/components/Tracking";
+import UtmCapture from "@/components/UtmCapture";
 
 const bomega = localFont({
   src: "../public/fonts/Bomega.woff2",
@@ -56,6 +57,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             (Analytics, Pixel) vanno accesi solo dopo il consenso, non bloccati da questo script. */}
         {/* Google Analytics e Meta Pixel: partono solo dopo il consenso nel banner (components/Tracking.tsx) */}
         <Tracking />
+        {/* parametri UTM per la «Fonte» degli iscritti (lib/utm.ts) */}
+        <UtmCapture />
         <Script src={IUBENDA_BANNER_SRC} strategy="afterInteractive" />
         <CartProvider products={products} checkoutEnabled={backendEnabled}>
           <SmoothScroll />

@@ -54,8 +54,9 @@ export default function Checkout({ testPayment = false, codPayment = false }: { 
   const payments = [...(cardEnabled ? [CARD] : []), ...(paypalEnabled ? [PAYPAL] : []), ...(codPayment ? [COD] : []), ...(testPayment ? [TEST] : [])];
   const [company, setCompany] = useState(false);
   const [sameAddress, setSameAddress] = useState(true);
-  // Casella «Voglio la fattura» (9/12/2026, come negli altri negozi): senza spunta niente dati di fatturazione
-  const [wantsInvoice, setWantsInvoice] = useState(false);
+  // Fattura per tutti (9/12/2026 sera, deciso da Ema): codice fiscale obbligatorio per i privati, così parte sempre.
+  // Prima c'era la casella «Voglio la fattura»: per riaccenderla basta tornare a useState(false) e rimettere la casella.
+  const wantsInvoice = true;
   const [codeInput, setCodeInput] = useState("");
   const [discount, setDiscount] = useState<Discount | null>(null);
   const [codeError, setCodeError] = useState("");
@@ -99,7 +100,6 @@ export default function Checkout({ testPayment = false, codPayment = false }: { 
         if (p) {
           setProfile(p);
           if (p.billing?.company) setCompany(true);
-          if (p.billing?.company || p.billing?.taxCode) setWantsInvoice(true);
           if (p.billing?.address) setSameAddress(false);
         }
         setAccountChecked(true);
@@ -217,7 +217,7 @@ export default function Checkout({ testPayment = false, codPayment = false }: { 
       if (!v("city")) return "Scrivi la città.";
       if (!/^[A-Za-z]{2}$/.test(v("province"))) return "La provincia va scritta con due lettere, es. RE.";
     }
-    // Fattura solo a chi spunta «Voglio la fattura» (9/12/2026): azienda con P.IVA, privato con codice fiscale
+    // Fattura per tutti: azienda con P.IVA, privato con codice fiscale
     const tax = wantsInvoice ? v("billTax").replace(/\s/g, "") : "";
     if (!wantsInvoice) {
       // niente da controllare
@@ -429,14 +429,10 @@ export default function Checkout({ testPayment = false, codPayment = false }: { 
         </fieldset>
         )}
 
-        {/* Fattura (9/12/2026): casella «Voglio la fattura» come negli altri negozi. Senza spunta niente dati di
-            fatturazione (la vendita va nei corrispettivi); con la spunta privato con codice fiscale o azienda con P.IVA */}
+        {/* Fattura per tutti (9/12/2026 sera, deciso da Ema): privato con codice fiscale o azienda con P.IVA */}
         <fieldset className="co-block">
           <legend>Fattura</legend>
-          <label className="cf-check">
-            <input type="checkbox" name="wantsInvoice" checked={wantsInvoice} onChange={(e) => setWantsInvoice(e.target.checked)} />
-            <span>Voglio la fattura</span>
-          </label>
+          <p className="co-hint">Per ogni ordine emettiamo la fattura: ti arriva via email.</p>
           {wantsInvoice && (
             <>
               <div className="cf-row co-kind">

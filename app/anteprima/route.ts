@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { PREVIEW_COOKIE, PREVIEW_FLAG_COOKIE, previewCode, setPreviewCookies } from "@/lib/shop";
+import { PREVIEW_COOKIE, PREVIEW_FLAG_COOKIE, previewCode, publicUrl, setPreviewCookies } from "@/lib/shop";
 
 // Link segreto per gli ordini di prova: /anteprima?codice=… apre lo shop in questo browser e porta allo shop.
 // Dal 20/11/2026 il link da mandare è direttamente /shop?codice=… (lo gestisce proxy.ts); questo resta per i link vecchi.
@@ -7,9 +7,7 @@ import { PREVIEW_COOKIE, PREVIEW_FLAG_COOKIE, previewCode, setPreviewCookies } f
 export const dynamic = "force-dynamic";
 
 export function GET(req: NextRequest) {
-  const url = req.nextUrl.clone();
-  url.search = "";
-  url.pathname = "/";
+  const url = publicUrl(req);
   const code = previewCode();
   const params = req.nextUrl.searchParams;
 
@@ -25,7 +23,7 @@ export function GET(req: NextRequest) {
   url.pathname = "/shop";
   url.searchParams.set("codice", code);
   const res = NextResponse.redirect(url, 307);
-  setPreviewCookies(res.cookies, code, req.nextUrl.protocol === "https:");
+  setPreviewCookies(res.cookies, code, url.protocol === "https:");
   res.headers.set("X-Robots-Tag", "noindex");
   return res;
 }

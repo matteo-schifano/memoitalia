@@ -54,7 +54,8 @@ export default function Checkout({ testPayment = false, codPayment = false }: { 
   const payments = [...(cardEnabled ? [CARD] : []), ...(paypalEnabled ? [PAYPAL] : []), ...(codPayment ? [COD] : []), ...(testPayment ? [TEST] : [])];
   const [company, setCompany] = useState(false);
   const [sameAddress, setSameAddress] = useState(true);
-  const [hasTax, setHasTax] = useState(false); // codice fiscale scritto: per i privati vuol dire fattura
+  // Casella «Voglio la fattura» (9/12/2026, come negli altri negozi): senza spunta niente dati di fatturazione
+  const [wantsInvoice, setWantsInvoice] = useState(false);
   const [codeInput, setCodeInput] = useState("");
   const [discount, setDiscount] = useState<Discount | null>(null);
   const [codeError, setCodeError] = useState("");
@@ -65,8 +66,8 @@ export default function Checkout({ testPayment = false, codPayment = false }: { 
   const net = subtotal - discountCents;
   const rate = rates?.find((r) => r.id === rateId) ?? null;
   const pickup = rate?.pickup ?? null;
-  // Con il ritiro non c'è un indirizzo di spedizione da copiare: l'indirizzo di fatturazione serve solo per la fattura
-  const billAddress = pickup ? company || hasTax : !sameAddress;
+  // L'indirizzo di fatturazione si chiede solo a chi vuole la fattura: col ritiro sempre (non c'è un indirizzo da copiare)
+  const billAddress = wantsInvoice && (pickup ? true : !sameAddress);
   const shipping = discount?.freeShipping ? 0 : (rate?.priceCents ?? 0);
   const total = net + shipping;
 
@@ -98,7 +99,7 @@ export default function Checkout({ testPayment = false, codPayment = false }: { 
         if (p) {
           setProfile(p);
           if (p.billing?.company) setCompany(true);
-          if (p.billing?.taxCode) setHasTax(true);
+          if (p.billing?.company || p.billing?.taxCode) setWantsInvoice(true);
           if (p.billing?.address) setSameAddress(false);
         }
         setAccountChecked(true);
@@ -216,15 +217,17 @@ export default function Checkout({ testPayment = false, codPayment = false }: { 
       if (!v("city")) return "Scrivi la città.";
       if (!/^[A-Za-z]{2}$/.test(v("province"))) return "La provincia va scritta con due lettere, es. RE.";
     }
-    // Fattura sempre per le aziende; per i privati solo se inseriscono il codice fiscale (16/11/2026)
-    const tax = v("billTax").replace(/\s/g, "");
-    if (company) {
+    // Fattura solo a chi spunta «Voglio la fattura» (9/12/2026): azienda con P.IVA, privato con codice fiscale
+    const tax = wantsInvoice ? v("billTax").replace(/\s/g, "") : "";
+    if (!wantsInvoice) {
+      // niente da controllare
+    } else if (company) {
       if (!v("billName")) return "Scrivi la ragione sociale per la fattura.";
       if (!/^(IT)?\d{11}$/i.test(v("billVat").replace(/\s/g, ""))) return "La partita IVA deve avere 11 cifre.";
       if (tax && !/^([A-Z0-9]{16}|\d{11})$/i.test(tax)) return "Il codice fiscale dell'azienda non sembra corretto.";
       if (v("billSdi") && !/^[A-Z0-9]{7}$/i.test(v("billSdi"))) return "Il codice SDI deve avere 7 caratteri.";
-    } else if (tax && !/^[A-Z0-9]{16}$/i.test(tax)) {
-      return "Il codice fiscale deve avere 16 caratteri (oppure lascialo vuoto se non ti serve la fattura).";
+    } else if (!/^[A-Z0-9]{16}$/i.test(tax)) {
+      return tax ? "Il codice fiscale deve avere 16 caratteri." : "Per la fattura ci serve il tuo codice fiscale.";
     }
     if (billAddress) {
       if (!v("billLine1")) return "Scrivi l'indirizzo di fatturazione.";
@@ -270,7 +273,7 @@ export default function Checkout({ testPayment = false, codPayment = false }: { 
                 phone: v("phone"),
               },
           billing: {
-            name: company ? v("billName") : name,
+            name: wantsInvoice && company ? v("billName") : name,
             // indirizzo vuoto = uguale alla spedizione
             ...(!billAddress
               ? {}
@@ -280,10 +283,10 @@ export default function Checkout({ testPayment = false, codPayment = false }: { 
                   city: v("billCity"),
                   province: v("billProvince").toUpperCase(),
                 }),
-            vatNumber: company ? v("billVat") : "",
-            taxCode: v("billTax"),
-            sdiCode: company ? v("billSdi") : "",
-            pec: company ? v("billPec") : "",
+            vatNumber: wantsInvoice && company ? v("billVat") : "",
+            taxCode: wantsInvoice ? v("billTax") : "",
+            sdiCode: wantsInvoice && company ? v("billSdi") : "",
+            pec: wantsInvoice && company ? v("billPec") : "",
           },
           items: lines.map((l) => ({ id: l.id, qty: l.qty })),
           shippingRateId: rateId,
@@ -426,83 +429,91 @@ export default function Checkout({ testPayment = false, codPayment = false }: { 
         </fieldset>
         )}
 
-        {/* Dati di fatturazione (16/11/2026): indirizzo per tutti; fattura alle aziende e ai privati che danno il codice fiscale */}
+        {/* Fattura (9/12/2026): casella «Voglio la fattura» come negli altri negozi. Senza spunta niente dati di
+            fatturazione (la vendita va nei corrispettivi); con la spunta privato con codice fiscale o azienda con P.IVA */}
         <fieldset className="co-block">
-          <legend>Dati di fatturazione</legend>
-          <div className="cf-row co-kind">
-            <label className={`co-option ${!company ? "is-on" : ""}`}>
-              <input type="radio" name="billKind" checked={!company} onChange={() => setCompany(false)} />
-              <span>
-                <strong>Privato</strong>
-              </span>
-            </label>
-            <label className={`co-option ${company ? "is-on" : ""}`}>
-              <input type="radio" name="billKind" checked={company} onChange={() => setCompany(true)} />
-              <span>
-                <strong>Azienda o partita IVA</strong>
-              </span>
-            </label>
-          </div>
-          {company ? (
+          <legend>Fattura</legend>
+          <label className="cf-check">
+            <input type="checkbox" name="wantsInvoice" checked={wantsInvoice} onChange={(e) => setWantsInvoice(e.target.checked)} />
+            <span>Voglio la fattura</span>
+          </label>
+          {wantsInvoice && (
             <>
-              <label className="cf-field">
-                <span>Ragione sociale</span>
-                <input name="billName" defaultValue={d.billName} autoComplete="organization" required />
-              </label>
-              <div className="cf-row">
-                <label className="cf-field">
-                  <span>Partita IVA</span>
-                  <input name="billVat" defaultValue={d.billVat} inputMode="numeric" maxLength={13} required />
+              <div className="cf-row co-kind">
+                <label className={`co-option ${!company ? "is-on" : ""}`}>
+                  <input type="radio" name="billKind" checked={!company} onChange={() => setCompany(false)} />
+                  <span>
+                    <strong>Privato</strong>
+                  </span>
                 </label>
-                <label className="cf-field">
-                  <span>Codice fiscale (se diverso)</span>
-                  <input name="billTax" defaultValue={d.billTax} maxLength={16} />
-                </label>
-              </div>
-              <div className="cf-row">
-                <label className="cf-field">
-                  <span>Codice SDI (facoltativo)</span>
-                  <input name="billSdi" defaultValue={d.billSdi} maxLength={7} />
-                </label>
-                <label className="cf-field">
-                  <span>PEC (facoltativa)</span>
-                  <input name="billPec" defaultValue={d.billPec} type="email" />
+                <label className={`co-option ${company ? "is-on" : ""}`}>
+                  <input type="radio" name="billKind" checked={company} onChange={() => setCompany(true)} />
+                  <span>
+                    <strong>Azienda o partita IVA</strong>
+                  </span>
                 </label>
               </div>
-            </>
-          ) : (
-            <label className="cf-field">
-              <span>Codice fiscale (facoltativo)</span>
-              <input name="billTax" defaultValue={d.billTax} maxLength={16} autoCapitalize="characters" placeholder="Inseriscilo se vuoi la fattura" onChange={(e) => setHasTax(e.target.value.trim().length > 0)} />
-            </label>
-          )}
-          {!pickup && (
-            <label className="cf-check">
-              <input type="checkbox" checked={sameAddress} onChange={(e) => setSameAddress(e.target.checked)} />
-              <span>L&apos;indirizzo di fatturazione è uguale a quello di spedizione</span>
-            </label>
-          )}
-          {billAddress && (
-            <>
-              {pickup && <p className="co-hint">Per la fattura ci serve il tuo indirizzo.</p>}
-              <label className="cf-field">
-                <span>Indirizzo di fatturazione</span>
-                <input name="billLine1" defaultValue={d.billLine1} autoComplete="billing address-line1" required placeholder="Via e numero civico" />
-              </label>
-              <div className="co-row-3">
+              {company ? (
+                <>
+                  <label className="cf-field">
+                    <span>Ragione sociale</span>
+                    <input name="billName" defaultValue={d.billName} autoComplete="organization" required />
+                  </label>
+                  <div className="cf-row">
+                    <label className="cf-field">
+                      <span>Partita IVA</span>
+                      <input name="billVat" defaultValue={d.billVat} inputMode="numeric" maxLength={13} required />
+                    </label>
+                    <label className="cf-field">
+                      <span>Codice fiscale (se diverso)</span>
+                      <input name="billTax" defaultValue={d.billTax} maxLength={16} />
+                    </label>
+                  </div>
+                  <div className="cf-row">
+                    <label className="cf-field">
+                      <span>Codice SDI (facoltativo)</span>
+                      <input name="billSdi" defaultValue={d.billSdi} maxLength={7} />
+                    </label>
+                    <label className="cf-field">
+                      <span>PEC (facoltativa)</span>
+                      <input name="billPec" defaultValue={d.billPec} type="email" />
+                    </label>
+                  </div>
+                </>
+              ) : (
                 <label className="cf-field">
-                  <span>CAP</span>
-                  <input name="billPostcode" defaultValue={d.billPostcode} inputMode="numeric" autoComplete="billing postal-code" maxLength={5} required />
+                  <span>Codice fiscale</span>
+                  <input name="billTax" defaultValue={d.billTax} maxLength={16} autoCapitalize="characters" required />
                 </label>
-                <label className="cf-field">
-                  <span>Città</span>
-                  <input name="billCity" defaultValue={d.billCity} autoComplete="billing address-level2" required />
+              )}
+              {!pickup && (
+                <label className="cf-check">
+                  <input type="checkbox" checked={sameAddress} onChange={(e) => setSameAddress(e.target.checked)} />
+                  <span>L&apos;indirizzo di fatturazione è uguale a quello di spedizione</span>
                 </label>
-                <label className="cf-field">
-                  <span>Provincia</span>
-                  <input name="billProvince" defaultValue={d.billProvince} autoComplete="billing address-level1" maxLength={2} required placeholder="RE" />
-                </label>
-              </div>
+              )}
+              {billAddress && (
+                <>
+                  <label className="cf-field">
+                    <span>Indirizzo di fatturazione</span>
+                    <input name="billLine1" defaultValue={d.billLine1} autoComplete="billing address-line1" required placeholder="Via e numero civico" />
+                  </label>
+                  <div className="co-row-3">
+                    <label className="cf-field">
+                      <span>CAP</span>
+                      <input name="billPostcode" defaultValue={d.billPostcode} inputMode="numeric" autoComplete="billing postal-code" maxLength={5} required />
+                    </label>
+                    <label className="cf-field">
+                      <span>Città</span>
+                      <input name="billCity" defaultValue={d.billCity} autoComplete="billing address-level2" required />
+                    </label>
+                    <label className="cf-field">
+                      <span>Provincia</span>
+                      <input name="billProvince" defaultValue={d.billProvince} autoComplete="billing address-level1" maxLength={2} required placeholder="RE" />
+                    </label>
+                  </div>
+                </>
+              )}
             </>
           )}
         </fieldset>

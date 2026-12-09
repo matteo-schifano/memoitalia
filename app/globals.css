@@ -895,6 +895,170 @@ p {
   margin: 0;
 }
 
+/* ==========================================================================
+   Hero dopo il lancio (24/11/2026, components/HeroOpen.tsx): «Fischio d'inizio»
+   ========================================================================== */
+/* la hero prende i colori del gusto scelto (data-flavor lo mette HeroOpen sulla sezione) */
+.hero[data-flavor] {
+  transition: background-color 0.8s var(--ease-out);
+}
+.hero[data-flavor="golosa"] {
+  --ho-bg: #3a1d12;
+  --ho-swoosh: #6b3a22;
+  --ho-accent: #f2b66d;
+  --ho-soft: #e9c9a8;
+}
+.hero[data-flavor="cocco"] {
+  --ho-bg: #0b4ea2;
+  --ho-swoosh: #2f6cf0;
+  --ho-accent: #fff3e4;
+  --ho-soft: #a9c8f0;
+}
+.hero[data-flavor="arachide"] {
+  --ho-bg: #a5461f;
+  --ho-swoosh: #cf6a3c;
+  --ho-accent: #ffd29a;
+  --ho-soft: #ffd9b8;
+}
+.hero[data-flavor="gianduia"] {
+  --ho-bg: #6a2417;
+  --ho-swoosh: #97402b;
+  --ho-accent: #f7b98b;
+  --ho-soft: #f3c6ae;
+}
+.hero[data-flavor] {
+  background-color: var(--ho-bg);
+}
+.hero[data-flavor] .hero-swoosh {
+  color: var(--ho-swoosh);
+  transition: color 0.8s var(--ease-out);
+}
+.hero[data-flavor] .hero-line:not(.hero-line--big),
+.hero[data-flavor] .hero-kicker,
+.hero[data-flavor] .hero-launch-title,
+.hero[data-flavor] .hero-tags {
+  color: var(--ho-soft);
+  transition: color 0.8s var(--ease-out);
+}
+.hero[data-flavor] .hero-kicker {
+  border-color: color-mix(in srgb, var(--ho-soft) 50%, transparent);
+}
+.hero[data-flavor] .hero-title {
+  text-shadow: 0 0.04em 0 rgba(0, 0, 0, 0.25);
+}
+/* la barretta del gusto scelto esce dal mazzo, le altre restano dietro in ombra */
+.hero[data-flavor] .hero-bar img {
+  transition: transform 0.8s var(--ease-out), filter 0.8s var(--ease-out);
+}
+.hero[data-flavor] .hero-bar img {
+  filter: brightness(0.62) saturate(0.85) drop-shadow(0 5px 6px rgba(0, 0, 0, 0.2));
+}
+.hero[data-flavor="golosa"] .hero-bar--golosa,
+.hero[data-flavor="cocco"] .hero-bar--cocco,
+.hero[data-flavor="arachide"] .hero-bar--arachide,
+.hero[data-flavor="gianduia"] .hero-bar--gianduia {
+  z-index: 10;
+}
+.hero[data-flavor="golosa"] .hero-bar--golosa img,
+.hero[data-flavor="cocco"] .hero-bar--cocco img,
+.hero[data-flavor="arachide"] .hero-bar--arachide img,
+.hero[data-flavor="gianduia"] .hero-bar--gianduia img {
+  transform: translate(-5%, -6%) scale(1.14) rotate(-5deg);
+  filter: drop-shadow(0 22px 26px rgba(0, 0, 0, 0.35)) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.2));
+}
+.hero[data-flavor="golosa"] .hero-bar--golosa img {
+  transform: translate(-3%, -10%) scale(1.06) rotate(-5deg);
+}
+/* nome del gusto gigante: le lettere salgono una dopo l'altra */
+.ho-name {
+  margin-top: 6px;
+  overflow: hidden;
+  padding: 0.08em 0 0.02em;
+  font-family: var(--font-display);
+  font-size: clamp(64px, 7.4vw, 124px);
+  line-height: 0.9;
+  text-transform: uppercase;
+  color: var(--ho-accent, var(--sand));
+  transition: color 0.8s var(--ease-out);
+}
+.ho-name-word {
+  display: inline-flex;
+}
+.ho-name-char {
+  display: inline-block;
+  animation: ho-char 0.7s var(--ease-out) both;
+  animation-delay: calc(var(--i) * 45ms);
+}
+@keyframes ho-char {
+  from {
+    transform: translateY(105%) rotate(8deg);
+  }
+}
+.ho-tagline {
+  margin-top: 8px;
+  font-size: clamp(16px, 1.3vw, 19px);
+  font-weight: 600;
+  color: var(--white);
+  animation: ho-fade 0.6s var(--ease-out) 0.15s both;
+}
+@keyframes ho-fade {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+.ho-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 22px;
+}
+.ho-chip {
+  padding: 9px 16px 8px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--white);
+  font-family: var(--font-display);
+  font-size: 18px;
+  line-height: 1;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.28);
+  transition: background-color 0.35s, color 0.35s, transform 0.35s var(--ease-out), box-shadow 0.35s;
+}
+.ho-chip:hover {
+  transform: translateY(-2px);
+}
+.ho-chip.is-active {
+  background: var(--white);
+  color: var(--ho-bg, var(--blue));
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+  transform: scale(1.06);
+}
+.ho-ctas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 28px;
+  margin-top: 18px;
+}
+/* il margine sta sulla riga, così «Tutto lo shop» resta centrato sul pulsante */
+.ho-ctas .hero-launch-cta {
+  margin-top: 0;
+  color: var(--ho-bg, var(--blue));
+  transition: color 0.8s var(--ease-out), background-color 0.3s;
+}
+.ho .hero-tags {
+  margin-top: 20px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ho-name-char,
+  .ho-tagline {
+    animation: none;
+  }
+}
+
 .hero-sub {
   display: grid;
   gap: 8px;
@@ -2476,9 +2640,7 @@ p {
   font-weight: 400;
   font-size: 32px;
   color: var(--blue);
-}
-/* pannello ingredienti: nome del prodotto in maiuscolo come gli altri titoli (13/11) */
-.pi .drawer-head h2 {
+  /* titoli dei pannelli laterali in maiuscolo come gli altri titoli (ingredienti 13/11, carrello 19/11) */
   text-transform: uppercase;
 }
 .drawer-close {
@@ -2689,6 +2851,15 @@ p {
   .hero-launch {
     display: grid;
     justify-items: center;
+  }
+  .ho-chips,
+  .ho-ctas {
+    justify-content: center;
+  }
+  .ho {
+    display: grid;
+    justify-items: center;
+    text-align: center;
   }
   .hs {
     width: 100%;
@@ -3053,6 +3224,25 @@ p {
   .hero-launch-foot {
     margin-top: 16px;
     gap: 10px 20px;
+  }
+  /* hero dopo il lancio */
+  .ho-name {
+    font-size: 17vw;
+  }
+  /* su telefono la barretta scelta non sale verso il titolo */
+  .hero[data-flavor="golosa"] .hero-bar--golosa img,
+  .hero[data-flavor="cocco"] .hero-bar--cocco img,
+  .hero[data-flavor="arachide"] .hero-bar--arachide img,
+  .hero[data-flavor="gianduia"] .hero-bar--gianduia img {
+    transform: translate(-4%, 6%) scale(1.1) rotate(-4deg);
+  }
+  .ho-chips {
+    gap: 6px;
+    margin-top: 16px;
+  }
+  .ho-chip {
+    padding: 8px 11px 7px;
+    font-size: 15px;
   }
 
   /* gusti: barretta più grande, meno vuoto in basso */

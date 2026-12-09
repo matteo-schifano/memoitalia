@@ -5,6 +5,7 @@ import { gsap } from "gsap";
 import { useCart } from "./CartProvider";
 import { Star } from "./ui";
 import { useShopOpen } from "@/lib/useShopOpen";
+import { SHOP_OPEN } from "@/lib/shop";
 
 type NavItem = { href: string; label: string; sub?: { href: string; label: string }[] };
 
@@ -52,9 +53,10 @@ export default function Header() {
         <div className="topbar-track">
           {Array.from({ length: 2 }).map((_, k) => (
             <div className="topbar-group" key={k} aria-hidden={k > 0}>
-              <span>Lo shop apre a breve: lascia i tuoi contatti e ti avvisiamo al lancio</span>
+              {/* dopo il lancio (shop aperto a tutti, scelta del 24/11/2026): la spedizione gratis da 40 € */}
+              <span>{SHOP_OPEN ? "Spedizione gratuita da 40 €" : "Lo shop apre a breve: lascia i tuoi contatti e ti avvisiamo al lancio"}</span>
               <Star className="topbar-star" />
-              <span>Spedizioni in tutta Italia</span>
+              <span>{SHOP_OPEN ? "Consegna in 24/48 ore in tutta Italia" : "Spedizioni in tutta Italia"}</span>
               <Star className="topbar-star" />
             </div>
           ))}
@@ -90,9 +92,15 @@ export default function Header() {
         </nav>
 
         <div className="header-actions">
-          <a href="/#founder" className="btn btn--blue btn--sm header-cta" data-cursor="Iscriviti">
-            Avvisami al lancio
-          </a>
+          {SHOP_OPEN ? (
+            <a href="/shop" className="btn btn--blue btn--sm header-cta" data-cursor="Shop">
+              Acquista
+            </a>
+          ) : (
+            <a href="/#founder" className="btn btn--blue btn--sm header-cta" data-cursor="Iscriviti">
+              Avvisami al lancio
+            </a>
+          )}
           {/* area utente (20/11/2026): come il carrello, solo a shop aperto */}
           {shopOpen && (
             <a className="cart-btn account-btn" href="/account" aria-label="Il tuo account" data-cursor="Account">

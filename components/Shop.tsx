@@ -6,6 +6,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { formatPrice, type Product, type ProductId } from "@/lib/catalog";
 import { launchDateLabel } from "@/lib/launch";
+import { SHOP_OPEN } from "@/lib/shop";
 import { useCart } from "./CartProvider";
 import ProductInfo from "./ProductInfo";
 import { Arrow, SplitChars, Star, Swoosh } from "./ui";
@@ -257,10 +258,13 @@ export default function Shop({ products, category }: { products: Product[]; cate
             <p className="sh-lead sh-hero-anim">
               {copy.lead}
             </p>
-            <p className="sh-launch sh-hero-anim">
-              <span className="sh-launch-dot" aria-hidden />
-              Lo shop apre il {launchDateLabel}
-            </p>
+            {/* la data di apertura serve solo prima del lancio */}
+            {!SHOP_OPEN && (
+              <p className="sh-launch sh-hero-anim">
+                <span className="sh-launch-dot" aria-hidden />
+                Lo shop apre il {launchDateLabel}
+              </p>
+            )}
           </div>
           <div className="sh-hero-visual" aria-hidden>
             {onlySupplement

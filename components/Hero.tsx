@@ -7,6 +7,8 @@ import { useGSAP } from "@gsap/react";
 import { launchDateLabel } from "@/lib/launch";
 import { SplitChars, Swoosh, Arrow, Star } from "./ui";
 import Countdown from "./Countdown";
+import HeroOpen from "./HeroOpen";
+import { SHOP_OPEN } from "@/lib/shop";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -83,7 +85,8 @@ export default function Hero() {
 
       <div className="hero-grid">
         <div className="hero-copy hero-head">
-          <span className="hero-kicker">Lo shop apre il {launchDateLabel}</span>
+          {/* dopo il lancio niente scritta sopra il titolo (24/11/2026) */}
+          {!SHOP_OPEN && <span className="hero-kicker">Lo shop apre il {launchDateLabel}</span>}
           <h1 className="hero-title">
             <span className="hero-line">
               <SplitChars text="Il buono" />
@@ -98,7 +101,7 @@ export default function Hero() {
           <div className="hero-stack-float">
             <div className="hero-stack">
               {BARS.map((b, i) => (
-                <div className="hero-bar" key={b.name} style={{ "--i": i } as React.CSSProperties}>
+                <div className={`hero-bar hero-bar--${b.name.toLowerCase()}`} key={b.name} style={{ "--i": i } as React.CSSProperties}>
                   <div className="hero-bar-scroll">
                     <div className="hero-bar-move">
                       <img src={b.src} alt="" width={820} height={262} />
@@ -110,6 +113,12 @@ export default function Hero() {
           </div>
         </div>
 
+        {/* dopo il lancio (shop aperto a tutti) niente conto alla rovescia: components/HeroOpen.tsx */}
+        {SHOP_OPEN ? (
+          <div className="hero-copy hero-body hero-launch">
+            <HeroOpen />
+          </div>
+        ) : (
         <div className="hero-copy hero-body hero-launch">
           <p className="hero-launch-title">Lo shop apre tra</p>
           <Countdown />
@@ -130,6 +139,7 @@ export default function Hero() {
             </ul>
           </div>
         </div>
+        )}
       </div>
     </section>
   );

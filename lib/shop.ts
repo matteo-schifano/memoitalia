@@ -12,6 +12,14 @@ export const PREVIEW_FLAG_COOKIE = "memo-shop"; // "1": serve solo a mostrare Sh
 export const PREVIEW_DAYS = 60;
 export const previewCode = () => process.env.SHOP_PREVIEW_CODE?.trim() ?? "";
 
+// Indirizzo pubblico della richiesta per i rimandi delle route (9/12/2026): su Railway req.nextUrl ha l'host
+// interno (localhost:3000), quindi si usano le intestazioni del proxy (x-forwarded-host / host).
+export function publicUrl(req: { headers: Headers; nextUrl: URL }) {
+  const host = req.headers.get("x-forwarded-host")?.split(",")[0].trim() || req.headers.get("host") || req.nextUrl.host;
+  const proto = req.headers.get("x-forwarded-proto")?.split(",")[0].trim() || req.nextUrl.protocol.replace(":", "");
+  return new URL(`${proto}://${host}/`);
+}
+
 // Cookie dell'anteprima, messi sia da /anteprima sia da proxy.ts quando il codice arriva nell'indirizzo
 // (link diretto /shop?codice=…, 20/11/2026: non dipende da un rimando, che qualche browser saltava).
 type CookieJar = { set: (name: string, value: string, options: Record<string, unknown>) => unknown };

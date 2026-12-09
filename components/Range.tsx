@@ -74,7 +74,9 @@ export default function Range() {
   const current = useRef(0);
   const busy = useRef(false);
   const touchX = useRef<number | null>(null);
-  const { add } = useCart();
+  const { add, products } = useCart();
+  // integratore senza scorte nel pannello (9/12/2026): pulsante «In arrivo», non si aggiunge
+  const soon = products.find((p) => p.id === "integratore")?.inStock === false;
   const [added, setAdded] = useState(false);
 
   const { contextSafe } = useGSAP(
@@ -188,6 +190,7 @@ export default function Range() {
           <div className="rg-actions">
             <button
               className={`btn btn--blue ${added ? "is-added" : ""}`}
+              disabled={soon}
               onClick={() => {
                 add("integratore");
                 setAdded(true);
@@ -195,7 +198,7 @@ export default function Range() {
               }}
               data-cursor="Aggiungi"
             >
-              {added ? "Aggiunto!" : "Aggiungi al carrello"}
+              {soon ? "In arrivo" : added ? "Aggiunto!" : "Aggiungi al carrello"}
             </button>
             <a href="/shop/integratore" className="rg-shop" data-cursor="Shop">
               Vai allo shop <Arrow className="btn-arrow" />

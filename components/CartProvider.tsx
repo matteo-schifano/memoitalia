@@ -51,6 +51,8 @@ export function CartProvider({ children, products, checkoutEnabled }: { children
   const clear = useCallback(() => setLines([]), []);
 
   const add = useCallback((id: ProductId, qty = 1) => {
+    // senza scorte (es. integratore «In arrivo», 9/12/2026) non si aggiunge: in cassa darebbe errore
+    if (products.find((x) => x.id === id)?.inStock === false) return;
     setLines((prev) => {
       const found = prev.find((l) => l.id === id);
       if (found) return prev.map((l) => (l.id === id ? { ...l, qty: l.qty + qty } : l));
@@ -66,8 +68,8 @@ export function CartProvider({ children, products, checkoutEnabled }: { children
   }, []);
 
   const value = useMemo(() => {
-    // un prodotto tolto dal catalogo non deve restare nel conto
-    const lines = savedLines.filter((l) => products.some((p) => p.id === l.id));
+    // un prodotto tolto dal catalogo o senza scorte non deve restare nel conto (la cassa lo rifiuterebbe)
+    const lines = savedLines.filter((l) => products.some((p) => p.id === l.id && p.inStock !== false));
     const count = lines.reduce((s, l) => s + l.qty, 0);
     const totalCents = lines.reduce((s, l) => s + l.qty * (products.find((p) => p.id === l.id)?.priceCents ?? 0), 0);
     return { lines, count, totalCents, open, setOpen, add, setQty, bump, products, checkoutEnabled, ready, clear };

@@ -387,7 +387,7 @@ export default function Shop({ products, category }: { products: Product[]; cate
                     disabled={p.inStock === false}
                     data-cursor="Aggiungi"
                   >
-                    {p.inStock === false ? "Esaurito" : added === p.id ? "Aggiunto!" : "Aggiungi"}
+                    {p.inStock === false ? (p.kind === "integratore" ? "In arrivo" : "Esaurito") : added === p.id ? "Aggiunto!" : "Aggiungi"}
                   </button>
                 </div>
                 {wide && (

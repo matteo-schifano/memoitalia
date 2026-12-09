@@ -1046,11 +1046,26 @@ p {
 /* il margine sta sulla riga, così «Tutto lo shop» resta centrato sul pulsante */
 .ho-ctas .hero-launch-cta {
   margin-top: 0;
+  white-space: nowrap;
   color: var(--ho-bg, var(--blue));
   transition: color 0.8s var(--ease-out), background-color 0.3s;
 }
 .ho .hero-tags {
   margin-top: 20px;
+}
+/* su telefono il pulsante «Prendi la …» resta su una riga anche con Gianduia e schermi stretti (9/12) */
+@media (max-width: 600px) {
+  .ho-ctas .hero-launch-cta {
+    padding: 18px 22px;
+    font-size: 15px;
+    min-width: 268px; /* stessa larghezza per tutti i gusti: il pulsante non cambia misura quando gira */
+  }
+}
+@media (max-width: 350px) {
+  .ho-ctas .hero-launch-cta {
+    padding: 16px 18px;
+    font-size: 14px;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .ho-name-char,

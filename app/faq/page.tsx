@@ -6,10 +6,13 @@ import Footer from "@/components/Footer";
 import CartDrawer from "@/components/CartDrawer";
 import Cursor from "@/components/Cursor";
 import { Arrow } from "@/components/ui";
+import { SHOP_OPEN } from "@/lib/shop";
 
 export const metadata: Metadata = {
   title: "Domande frequenti · Mèmo",
-  description: "Ingredienti, allergeni, integratore, spedizioni e lancio dello shop: le risposte alle domande più comuni su Mèmo.",
+  description: SHOP_OPEN
+    ? "Ingredienti, allergeni, integratore, spedizioni, pagamenti e resi: le risposte alle domande più comuni su Mèmo."
+    : "Ingredienti, allergeni, integratore, spedizioni e lancio dello shop: le risposte alle domande più comuni su Mèmo.",
 };
 
 export default function FaqPage() {

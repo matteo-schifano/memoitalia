@@ -8,12 +8,16 @@ import { Swoosh, Arrow } from "./ui";
 import { PRIVACY_URL } from "@/lib/legal";
 import { trackLead } from "@/lib/tracking";
 import { readUtm } from "@/lib/utm";
+import { SHOP_OPEN } from "@/lib/shop";
 
 gsap.registerPlugin(ScrollTrigger);
 
 type Status = { kind: "idle" | "sending" | "ok" | "error"; title?: string; message?: string };
 
 // Al posto del ventaglio di barrette c'è la box Experience, con bollino ed elefantino.
+// Dopo il lancio (shop aperto a tutti) la sezione diventa la newsletter «Unisciti alla squadra» (24/11/2026; titolo cambiato il 10/12):
+// stesso modulo e stesso consenso, provenienza «newsletter» invece di «lancio».
+const SOURCE = SHOP_OPEN ? "newsletter" : "lancio";
 
 export default function FounderBox() {
   const root = useRef<HTMLElement>(null);
@@ -71,7 +75,7 @@ export default function FounderBox() {
           name: fd.get("name"),
           email: fd.get("email"),
           phone: fd.get("phone"),
-          source: "lancio",
+          source: SOURCE,
           privacy: fd.get("privacy") === "on",
           utm: readUtm(),
         }),
@@ -81,7 +85,7 @@ export default function FounderBox() {
         setStatus({ kind: "error", message: data.error ?? "Qualcosa non ha funzionato, riprova." });
         return;
       }
-      if (!data.alreadyIn) trackLead("lancio");
+      if (!data.alreadyIn) trackLead(SOURCE);
       setStatus({
         kind: "ok",
         title: data.alreadyIn ? "Ci sei già!" : "Congratulazioni!",
@@ -98,13 +102,27 @@ export default function FounderBox() {
       <Swoosh className="fb-bg-swoosh" />
       <div className="container fb-grid">
         <div className="fb-copy">
-          <span className="eyebrow eyebrow--light">Avvisami al lancio</span>
-          <h2 className="fb-title">
-            Non perderti <span className="fb-title-hl">il lancio.</span>
-          </h2>
-          <p className="fb-lead">
-            Lo shop di Mèmo apre a breve. Lascia nome, email e cellulare: <strong>ti avvisiamo appena puoi ordinare</strong> le barrette e l'integratore.
-          </p>
+          {SHOP_OPEN ? (
+            <>
+              <span className="eyebrow eyebrow--light">Newsletter</span>
+              <h2 className="fb-title">
+                Unisciti <span className="fb-title-hl">alla squadra.</span>
+              </h2>
+              <p className="fb-lead">
+                Nuovi gusti, offerte e codici sconto: lascia nome, email e cellulare e <strong>sei tra i primi a saperlo</strong>.
+              </p>
+            </>
+          ) : (
+            <>
+              <span className="eyebrow eyebrow--light">Avvisami al lancio</span>
+              <h2 className="fb-title">
+                Non perderti <span className="fb-title-hl">il lancio.</span>
+              </h2>
+              <p className="fb-lead">
+                Lo shop di Mèmo apre a breve. Lascia nome, email e cellulare: <strong>ti avvisiamo appena puoi ordinare</strong> le barrette e l'integratore.
+              </p>
+            </>
+          )}
 
           {status.kind === "ok" ? (
             <div className="fb-success" role="status">
@@ -135,7 +153,7 @@ export default function FounderBox() {
                 </span>
               </label>
               <button className="btn btn--white btn--lg" disabled={status.kind === "sending"} data-cursor="Dai!">
-                {status.kind === "sending" ? "Un attimo…" : "Avvisami al lancio"} <Arrow className="btn-arrow" />
+                {status.kind === "sending" ? "Un attimo…" : SHOP_OPEN ? "Entra in squadra" : "Avvisami al lancio"} <Arrow className="btn-arrow" />
               </button>
               {status.kind === "error" && (
                 <p className="fb-error" role="alert">

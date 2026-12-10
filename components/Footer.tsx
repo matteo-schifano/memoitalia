@@ -86,7 +86,7 @@ export default function Footer() {
           <h3>Mèmo</h3>
           <a href="/chi-siamo">Chi siamo</a>
           <a href="/faq">Domande frequenti</a>
-          <a href="/#founder">Avvisami al lancio</a>
+          <a href="/#founder">{SHOP_OPEN ? "Newsletter" : "Avvisami al lancio"}</a>
         </nav>
         <div className="ft-col ft-col--contact">
           <h3>Contatti</h3>

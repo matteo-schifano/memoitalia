@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { launchDateLabel } from "@/lib/launch";
 import { SHOP_OPEN } from "@/lib/shop";
-import { Pending } from "./ui";
+import { TERMS_URL } from "@/lib/legal";
 
 type Item = { q: string; a: React.ReactNode };
 type Group = { id: string; title: string; items: Item[] };
@@ -59,7 +59,8 @@ const GROUPS: Group[] = [
     id: "ordini",
     title: "Ordini e spedizioni",
     items: [
-      { q: "Quando apre lo shop?", a: `Lo shop apre il ${launchDateLabel}.` },
+      // la data di apertura serve solo prima del lancio
+      ...(SHOP_OPEN ? [] : [{ q: "Quando apre lo shop?", a: `Lo shop apre il ${launchDateLabel}.` }]),
       { q: "Dove spedite?", a: "In tutta Italia." },
       {
         q: "Posso comprare una barretta singola?",
@@ -71,14 +72,28 @@ const GROUPS: Group[] = [
       },
       // metodi attivi in cassa: Stripe (carte, Apple Pay, Google Pay, Link, Satispay, Klarna dal 3/12/2026) + PayPal diretto (4/12/2026)
       { q: "Come posso pagare?", a: "Online, con carta di credito o di debito, Apple Pay, Google Pay, Link, Satispay, Klarna (anche a rate) o PayPal. Con PayPal paghi sul sito di PayPal, tutto il resto passa dalla pagina sicura di Stripe: i dati della tua carta non arrivano mai a noi." },
-      { q: "Posso restituire un prodotto?", a: <>Diritto di recesso e modalità di reso: <Pending /></> },
+      {
+        q: "Posso restituire un prodotto?",
+        a: (
+          <>
+            Sì: hai 14 giorni dalla consegna per ripensarci. Scrivici a <a href="mailto:info@memoitalia.it">info@memoitalia.it</a> e ti diciamo come fare; le spese per rispedire il pacco sono a tuo carico. Per motivi igienici non possiamo riprendere i prodotti aperti dopo la consegna. Trovi tutti i dettagli nei{" "}
+            <a href={TERMS_URL} target="_blank" rel="noopener">
+              Termini di vendita
+            </a>
+            .
+          </>
+        ),
+      },
     ],
   },
+  // dopo il lancio «Avvisami al lancio» diventa la newsletter (24/11/2026)
   {
     id: "founder",
-    title: "Avvisami al lancio",
+    title: SHOP_OPEN ? "Newsletter" : "Avvisami al lancio",
     items: [
-      { q: "Come funziona \"Avvisami al lancio\"?", a: "Lasci nome, email e numero di cellulare e ti avvisiamo appena apre lo shop." },
+      SHOP_OPEN
+        ? { q: "Come funziona la newsletter?", a: "Lasci nome, email e numero di cellulare e ti scriviamo quando arrivano nuovi gusti, offerte e novità di Mèmo." }
+        : { q: "Come funziona \"Avvisami al lancio\"?", a: "Lasci nome, email e numero di cellulare e ti avvisiamo appena apre lo shop." },
       { q: "Iscriversi costa qualcosa?", a: "No, è gratuito e non ti obbliga ad acquistare." },
       { q: "Come mi cancello dalla lista?", a: <>Scrivici a <a href="mailto:info@memoitalia.it">info@memoitalia.it</a> e ti togliamo subito.</> },
     ],

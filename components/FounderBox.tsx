@@ -15,7 +15,7 @@ gsap.registerPlugin(ScrollTrigger);
 type Status = { kind: "idle" | "sending" | "ok" | "error"; title?: string; message?: string };
 
 // Al posto del ventaglio di barrette c'è la box Experience, con bollino ed elefantino.
-// Dopo il lancio (shop aperto a tutti) la sezione diventa la newsletter «Resta in squadra» (scelta del 24/11/2026):
+// Dopo il lancio (shop aperto a tutti) la sezione diventa la newsletter «Unisciti alla squadra» (24/11/2026; titolo cambiato il 10/12):
 // stesso modulo e stesso consenso, provenienza «newsletter» invece di «lancio».
 const SOURCE = SHOP_OPEN ? "newsletter" : "lancio";
 
@@ -106,7 +106,7 @@ export default function FounderBox() {
             <>
               <span className="eyebrow eyebrow--light">Newsletter</span>
               <h2 className="fb-title">
-                Resta <span className="fb-title-hl">in squadra.</span>
+                Unisciti <span className="fb-title-hl">alla squadra.</span>
               </h2>
               <p className="fb-lead">
                 Nuovi gusti, offerte e codici sconto: lascia nome, email e cellulare e <strong>sei tra i primi a saperlo</strong>.

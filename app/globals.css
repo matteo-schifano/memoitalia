@@ -315,6 +315,10 @@ p {
   gap: 28px;
   padding-right: 28px;
 }
+.topbar-code {
+  color: var(--sand);
+  font-weight: 800;
+}
 .topbar-star {
   width: 11px;
   height: 11px;

@@ -7,6 +7,18 @@ import { Star } from "./ui";
 import { useShopOpen } from "@/lib/useShopOpen";
 import { SHOP_OPEN } from "@/lib/shop";
 
+// Codice WELCOME10 (10% su tutto, dal 10/12 al 16/12/2026 23:59, deciso l'11/12):
+// la scritta in cima al sito sparisce da sola alla scadenza.
+const WELCOME_END = Date.parse("2026-12-16T23:59:59+01:00");
+
+function WelcomePromo() {
+  return (
+    <span>
+      -10% su tutto con il codice <b className="topbar-code">WELCOME10</b> fino al 16 dicembre
+    </span>
+  );
+}
+
 type NavItem = { href: string; label: string; sub?: { href: string; label: string }[] };
 
 // "Avvisami al lancio" ha già il suo pulsante a destra, quindi non sta nel menu.
@@ -32,6 +44,12 @@ export default function Header() {
   const [scrolled, setScrolled] = useState(false);
   const [menu, setMenu] = useState(false);
   const badge = useRef<HTMLSpanElement>(null);
+  const [promo, setPromo] = useState(SHOP_OPEN && Date.now() < WELCOME_END);
+
+  // la pagina può essere stata preparata prima della scadenza: si ricontrolla nel browser
+  useEffect(() => {
+    if (Date.now() >= WELCOME_END) setPromo(false);
+  }, []);
 
   // L'header resta sempre visibile, anche scorrendo verso il basso (scelta del cliente):
   // allo scroll cambia solo aspetto (più in alto e con più ombra).
@@ -53,11 +71,23 @@ export default function Header() {
         <div className="topbar-track">
           {Array.from({ length: 2 }).map((_, k) => (
             <div className="topbar-group" key={k} aria-hidden={k > 0}>
+              {promo && (
+                <>
+                  <WelcomePromo />
+                  <Star className="topbar-star" />
+                </>
+              )}
               {/* dopo il lancio (shop aperto a tutti, scelta del 24/11/2026): la spedizione gratis da 40 € */}
               <span>{SHOP_OPEN ? "Spedizione gratuita da 40 €" : "Lo shop apre a breve: lascia i tuoi contatti e ti avvisiamo al lancio"}</span>
               <Star className="topbar-star" />
               <span>{SHOP_OPEN ? "Consegna in 24/48 ore in tutta Italia" : "Spedizioni in tutta Italia"}</span>
               <Star className="topbar-star" />
+              {promo && (
+                <>
+                  <WelcomePromo />
+                  <Star className="topbar-star" />
+                </>
+              )}
             </div>
           ))}
         </div>

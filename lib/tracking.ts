@@ -77,17 +77,25 @@ function sendToServer(eventName: string, eventId: string, contents: MetaContent[
   } catch {}
 }
 
-// Il cliente guarda un prodotto (pannello «Ingredienti e valori nutrizionali», pagina dell'integratore).
-export function trackViewContent(item: TrackItem) {
-  const value = euros(item.priceCents);
-  const contents = contentsOf([{ ...item, qty: 1 }]);
+// Il cliente guarda uno o più prodotti: pannello «Ingredienti e valori nutrizionali», pagina dell'integratore,
+// pagina Barrette (le box in vendita). Il valore è il prezzo di una box: quello di chi ne compra una.
+export function trackViewContent(items: TrackItem[]) {
+  if (!items.length) return;
+  const one = items.map((i) => ({ ...i, qty: 1 }));
+  const value = euros(Math.min(...one.map((i) => i.priceCents)));
+  const contents = contentsOf(one);
   const eventId = newEventId("vc");
   whenReady((w) => {
     if (w.fbq) {
-      w.fbq("track", "ViewContent", { content_ids: [item.id], content_name: item.name, content_type: "product", contents, value, currency: "EUR" }, { eventID: eventId });
+      w.fbq(
+        "track",
+        "ViewContent",
+        { content_ids: one.map((i) => i.id), content_name: one.length === 1 ? one[0].name : "Barrette", content_type: "product", contents, value, currency: "EUR" },
+        { eventID: eventId },
+      );
       sendToServer("ViewContent", eventId, contents, value);
     }
-    w.gtag?.("event", "view_item", { currency: "EUR", value, items: gaItems([{ ...item, qty: 1 }]) });
+    w.gtag?.("event", "view_item", { currency: "EUR", value, items: gaItems(one) });
   });
 }
 

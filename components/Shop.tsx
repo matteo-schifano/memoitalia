@@ -71,11 +71,20 @@ export default function Shop({ products, category }: { products: Product[]; cate
     window.addEventListener("hashchange", fromHash);
     return () => window.removeEventListener("hashchange", fromHash);
   }, [products]);
-  // La pagina dell'integratore è la sua scheda prodotto: ViewContent per Meta (11/12/2026)
+  // ViewContent per Meta all'apertura delle pagine di vendita (11/12/2026): la pagina dell'integratore è la sua
+  // scheda prodotto; la pagina Barrette manda le 4 box e la box Experience (richiesta dell'agenzia)
+  const viewSent = useRef<string | null>(null);
   useEffect(() => {
-    if (category !== "integratore") return;
-    const p = products.find((x) => x.kind === "integratore");
-    if (p) trackViewContent({ id: p.id, name: p.name, priceCents: p.priceCents, qty: 1 });
+    const key = category ?? "";
+    if (viewSent.current === key) return; // una volta per pagina, anche se il catalogo si aggiorna
+    viewSent.current = key;
+    if (category === "integratore") {
+      const p = products.find((x) => x.kind === "integratore");
+      if (p) trackViewContent([{ id: p.id, name: p.name, priceCents: p.priceCents, qty: 1 }]);
+    } else if (category === "barretta") {
+      const boxes = products.filter((x) => x.kind === "barretta" || x.kind === "box");
+      if (boxes.length) trackViewContent(boxes.map((p) => ({ id: p.id, name: p.name, priceCents: p.priceCents, qty: 1 })));
+    }
   }, [category, products]);
   const peekTl = useRef<gsap.core.Timeline | null>(null);
 

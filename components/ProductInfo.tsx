@@ -43,7 +43,7 @@ export default function ProductInfo({ product, onClose }: { product: Product | n
   const viewedName = product?.name;
   const viewedPrice = product?.priceCents;
   useEffect(() => {
-    if (viewedId && viewedName) trackViewContent({ id: viewedId, name: viewedName, priceCents: viewedPrice ?? 0, qty: 1 });
+    if (viewedId && viewedName) trackViewContent([{ id: viewedId, name: viewedName, priceCents: viewedPrice ?? 0, qty: 1 }]);
   }, [viewedId, viewedName, viewedPrice]);
 
   useEffect(() => {

@@ -1,3 +1,4 @@
+import WelcomePopup from "@/components/WelcomePopup";
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { Archivo } from "next/font/google";
@@ -62,6 +63,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <Script src={IUBENDA_BANNER_SRC} strategy="afterInteractive" />
         <CartProvider products={products} checkoutEnabled={backendEnabled}>
           <SmoothScroll />
+          {/* finestra all'ingresso col codice WELCOME10, fino al 16/12/2026 */}
+          <WelcomePopup />
           {children}
         </CartProvider>
       </body>

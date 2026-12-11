@@ -6,10 +6,8 @@ import { useCart } from "./CartProvider";
 import { Star } from "./ui";
 import { useShopOpen } from "@/lib/useShopOpen";
 import { SHOP_OPEN } from "@/lib/shop";
+import { WELCOME_END } from "@/lib/promo";
 
-// Codice WELCOME10 (10% su tutto, dal 10/12 al 16/12/2026 23:59, deciso l'11/12):
-// la scritta in cima al sito sparisce da sola alla scadenza.
-const WELCOME_END = Date.parse("2026-12-16T23:59:59+01:00");
 
 function WelcomePromo() {
   return (

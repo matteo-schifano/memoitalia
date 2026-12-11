@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { GA4_ID, META_PIXEL_SNIPPET } from "@/lib/tracking";
+import { writeFbcCookie } from "@/lib/utm";
 
 // Google Analytics 4 e Meta Pixel partono solo col consenso dato nel banner di iubenda:
 // finalità 4 «Misurazione» per Analytics, 5 «Marketing» per il Pixel.
@@ -61,6 +62,7 @@ export default function Tracking() {
       }
       if (p["5"] === true && !pixel) {
         pixel = true;
+        writeFbcCookie(); // prima del Pixel, così lo trova già (11/12/2026)
         addScript((s) => {
           s.text = META_PIXEL_SNIPPET;
         });

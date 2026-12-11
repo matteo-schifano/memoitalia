@@ -69,3 +69,34 @@ export function readUtm(): Utm {
   for (const k of KEYS) if (typeof saved?.[k] === "string") utm[k] = saved[k]!.slice(0, 100);
   return utm;
 }
+
+// ---- fbclid per Meta (11/12/2026) ----
+// Chi arriva da un annuncio Meta ha ?fbclid=… nell'indirizzo. Lo teniamo in sessionStorage (niente cookie senza
+// consenso); appena c'è il consenso marketing Tracking.tsx scrive il cookie _fbc nel formato di Meta
+// (fb.1.<millisecondi>.<fbclid>), così lo leggono il Pixel e il server per la Conversions API.
+const FBCLID = "memo-fbclid";
+
+export function captureFbclid() {
+  if (typeof window === "undefined") return;
+  const fbclid = new URLSearchParams(window.location.search).get("fbclid")?.trim().slice(0, 200);
+  if (!fbclid) return;
+  try {
+    sessionStorage.setItem(FBCLID, JSON.stringify({ fbclid, at: Date.now() }));
+  } catch {}
+}
+
+/** Con il consenso marketing: scrive _fbc se manca e l'fbclid della visita è salvato. */
+export function writeFbcCookie() {
+  if (typeof window === "undefined") return;
+  captureFbclid();
+  let saved: { fbclid?: string; at?: number } | null = null;
+  try {
+    saved = JSON.parse(sessionStorage.getItem(FBCLID) ?? "null");
+  } catch {}
+  if (!saved?.fbclid) return;
+  const current = document.cookie.match(/(?:^|;\s*)_fbc=([^;]+)/)?.[1];
+  if (current && current.endsWith(`.${saved.fbclid}`)) return;
+  const host = window.location.hostname;
+  const domain = host === "memoitalia.it" || host.endsWith(".memoitalia.it") ? "; Domain=.memoitalia.it" : "";
+  document.cookie = `_fbc=fb.1.${saved.at ?? Date.now()}.${saved.fbclid}; Max-Age=${90 * 86400}; Path=/; SameSite=Lax${domain}${location.protocol === "https:" ? "; Secure" : ""}`;
+}

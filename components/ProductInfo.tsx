@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import type { Product } from "@/lib/catalog";
 import { getLabel } from "@/lib/labels";
 import { Pending } from "./ui";
+import { trackViewContent } from "@/lib/tracking";
 
 // Gli allergeni sono scritti tra **asterischi** nei dati di etichetta.
 function Ingredients({ text }: { text: string }) {
@@ -36,6 +37,14 @@ export default function ProductInfo({ product, onClose }: { product: Product | n
   // i dati di etichetta stanno solo in codice (lib/labels.ts), non nel pannello
   const local = product ? getLabel(product.id) : undefined;
   const label = local;
+
+  // ViewContent per Meta e view_item per Analytics quando si apre il pannello di un prodotto (11/12/2026)
+  const viewedId = product?.id;
+  const viewedName = product?.name;
+  const viewedPrice = product?.priceCents;
+  useEffect(() => {
+    if (viewedId && viewedName) trackViewContent({ id: viewedId, name: viewedName, priceCents: viewedPrice ?? 0, qty: 1 });
+  }, [viewedId, viewedName, viewedPrice]);
 
   useEffect(() => {
     if (!open) return;

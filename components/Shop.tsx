@@ -9,6 +9,7 @@ import { launchDateLabel } from "@/lib/launch";
 import { SHOP_OPEN } from "@/lib/shop";
 import { useCart } from "./CartProvider";
 import ProductInfo from "./ProductInfo";
+import { trackViewContent } from "@/lib/tracking";
 import { Arrow, SplitChars, Star, Swoosh } from "./ui";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -70,6 +71,12 @@ export default function Shop({ products, category }: { products: Product[]; cate
     window.addEventListener("hashchange", fromHash);
     return () => window.removeEventListener("hashchange", fromHash);
   }, [products]);
+  // La pagina dell'integratore è la sua scheda prodotto: ViewContent per Meta (11/12/2026)
+  useEffect(() => {
+    if (category !== "integratore") return;
+    const p = products.find((x) => x.kind === "integratore");
+    if (p) trackViewContent({ id: p.id, name: p.name, priceCents: p.priceCents, qty: 1 });
+  }, [category, products]);
   const peekTl = useRef<gsap.core.Timeline | null>(null);
 
   const bars = products.filter((p) => p.kind === "barretta");

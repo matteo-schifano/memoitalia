@@ -54,29 +54,77 @@ function whenReady(send: (t: Tools) => void) {
   attempt();
 }
 
+// ---- Copia lato server (Conversions API, 11/12/2026) ----
+// Ogni evento del Pixel ha un eventID; la stessa copia va al server del sito (/api/meta) e da lì al backend,
+// che la manda a Meta con IP, user agent e cookie _fbp/_fbc. Meta tiene un solo evento per eventID.
+// Parte solo se il Pixel c'è (consenso marketing); il server del sito ricontrolla il consenso.
+type MetaContent = { id: string; quantity: number; item_price: number };
+const contentsOf = (items: TrackItem[]): MetaContent[] => items.map((i) => ({ id: i.id, quantity: i.qty, item_price: euros(i.priceCents) }));
+
+function newEventId(prefix: string) {
+  const random = typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  return `${prefix}-${random}`;
+}
+
+function sendToServer(eventName: string, eventId: string, contents: MetaContent[], value: number) {
+  try {
+    fetch("/api/meta", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ eventName, eventId, contents, value }),
+      keepalive: true,
+    }).catch(() => {});
+  } catch {}
+}
+
+// Il cliente guarda un prodotto (pannello «Ingredienti e valori nutrizionali», pagina dell'integratore).
+export function trackViewContent(item: TrackItem) {
+  const value = euros(item.priceCents);
+  const contents = contentsOf([{ ...item, qty: 1 }]);
+  const eventId = newEventId("vc");
+  whenReady((w) => {
+    if (w.fbq) {
+      w.fbq("track", "ViewContent", { content_ids: [item.id], content_name: item.name, content_type: "product", contents, value, currency: "EUR" }, { eventID: eventId });
+      sendToServer("ViewContent", eventId, contents, value);
+    }
+    w.gtag?.("event", "view_item", { currency: "EUR", value, items: gaItems([{ ...item, qty: 1 }]) });
+  });
+}
+
 // Clic su «Aggiungi al carrello»: lo strumento è già caricato.
 export function trackAddToCart(item: TrackItem) {
   const w = window as TrackingWindow;
   const value = euros(item.priceCents * item.qty);
-  w.fbq?.("track", "AddToCart", {
-    content_ids: [item.id], content_name: item.name, content_type: "product", contents: [{ id: item.id, quantity: item.qty }], value, currency: "EUR",
-  });
+  const contents = contentsOf([item]);
+  if (w.fbq) {
+    const eventId = newEventId("atc");
+    w.fbq("track", "AddToCart", { content_ids: [item.id], content_name: item.name, content_type: "product", contents, value, currency: "EUR" }, { eventID: eventId });
+    sendToServer("AddToCart", eventId, contents, value);
+  }
   w.gtag?.("event", "add_to_cart", { currency: "EUR", value, items: gaItems([item]) });
 }
 
 // Apertura della cassa con il carrello pieno.
 export function trackBeginCheckout(items: TrackItem[], subtotalCents: number) {
   const value = euros(subtotalCents);
+  const contents = contentsOf(items);
+  const eventId = newEventId("ic");
   whenReady((w) => {
-    w.fbq?.("track", "InitiateCheckout", {
-      content_ids: items.map((i) => i.id), content_type: "product", contents: items.map((i) => ({ id: i.id, quantity: i.qty })),
-      num_items: items.reduce((s, i) => s + i.qty, 0), value, currency: "EUR",
-    });
+    if (w.fbq) {
+      w.fbq(
+        "track",
+        "InitiateCheckout",
+        { content_ids: items.map((i) => i.id), content_type: "product", contents, num_items: items.reduce((s, i) => s + i.qty, 0), value, currency: "EUR" },
+        { eventID: eventId },
+      );
+      sendToServer("InitiateCheckout", eventId, contents, value);
+    }
     w.gtag?.("event", "begin_checkout", { currency: "EUR", value, items: gaItems(items) });
   });
 }
 
 // Ordine pagato (pagina dell'ordine al ritorno dal pagamento). Una volta sola per ordine, anche se si ricarica la pagina.
+// Il Purchase lo manda anche il backend dal server appena l'ordine è pagato (marketing/meta_capi.py), con lo stesso eventID.
 export function trackPurchase(order: { number: string; totalCents: number; shippingCents: number; taxCents: number; items: { name: string; qty: number; totalCents: number }[] }) {
   const key = `memo-acquisto-${order.number}`;
   try {
@@ -90,9 +138,11 @@ export function trackPurchase(order: { number: string; totalCents: number; shipp
       "Purchase",
       {
         value, currency: "EUR", content_type: "product", order_id: order.number, content_ids: order.items.map((i) => idOf(i.name)),
-        contents: order.items.map((i) => ({ id: idOf(i.name), quantity: i.qty })), num_items: order.items.reduce((s, i) => s + i.qty, 0),
+        contents: order.items.map((i) => ({ id: idOf(i.name), quantity: i.qty, item_price: euros(i.qty ? i.totalCents / i.qty : i.totalCents) })),
+        num_items: order.items.reduce((s, i) => s + i.qty, 0),
       },
-      { eventID: `acquisto-${order.number}` },
+      // uguale all'event_id del Purchase che manda il backend (numero d'ordine): Meta ne tiene uno solo (11/12/2026)
+      { eventID: order.number },
     );
     w.gtag?.("event", "purchase", {
       transaction_id: order.number, currency: "EUR", value, shipping: euros(order.shippingCents), tax: euros(order.taxCents),
